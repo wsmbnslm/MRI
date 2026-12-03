@@ -1,9 +1,6 @@
-"""
-Written by Wassim Bensalem
-"""
+"""Written by Wassim Bensalem.
 
-
-"""Vectorized drop-in replacement for ``MRzeroCore.isochromat_sim``.
+Vectorized drop-in replacement for ``MRzeroCore.isochromat_sim``.
 
 Why the original is slow
 ------------------------
@@ -34,7 +31,6 @@ is the same as the original (up to floating point re-ordering).
 from __future__ import annotations
 
 import torch
-
 from MRzeroCore.sequence import PulseUsage
 
 
