@@ -31,7 +31,7 @@ class ResNetBlocksModule(nn.Module):
                     features,
                     features,
                     kernel_size,
-                    activation=activation,
+                    activation=[activation, "Identity"],
                     device=device,
                     dtype=dtype,
                 )
@@ -130,10 +130,12 @@ class ResNet(nn.Module):
         image: torch.Tensor,  # shape: [nX,nY,nZ,nTI,nTE]
     ) -> torch.Tensor:
         image = image.to(self.device)
+        scale = image.abs().mean().detach().clamp_min(1e-12)
+        x = image / scale
 
-        l1_out = self.layer1(image)
+        l1_out = self.layer1(x)
         l2_out = self.layer2(l1_out)
         l3_out = self.layer3(l2_out)
-        image = self.layer4(l3_out + l1_out)
+        residual = self.layer4(l3_out + l1_out)
 
-        return image
+        return image + scale * residual  # global skip
