@@ -72,10 +72,9 @@ Modules/                                 all shared code (imported by every note
 
 ## Tutorial: running the pipeline
 
-**Environment:** the conda env with torch (CUDA), torchkbnufft, MRzeroCore,
-pypulseq, scipy. Everything runs on one GPU; a training run uses ~1-2 GB
-VRAM. Notebooks and scripts bootstrap the repo path themselves
-(`_find_repo_root`), so run from any folder **INSIDE** the repo tree.
+**Environment:** the conda env with torch (CUDA), torchkbnufft, MRzeroCore, pypulseq, scipy.
+Everything runs on one GPU; a training run uses ~1-2 GB VRAM. Notebooks and scripts bootstrap the
+repo path themselves (`_find_repo_root`), so run from any folder **INSIDE** the repo tree.
 
 ### STEP 1 - sequence (once)
 
@@ -99,14 +98,14 @@ Simulation & Visualization/Simulate.ipynb
 KWIC/Fibonacci KWIC.ipynb
 ```
 
-Assembles the 96 KWIC frames (`N_center=8`, `N_max=55`, `frame_advance=4`)
-and shows recon previews. Not required for training (training rebuilds the
-frames itself via `Modules/kwic_frames.build_kwic`).
+Assembles the 96 KWIC frames (`N_center=8`, `N_max=55`, `frame_advance=4`) and shows recon previews.
+Not required for training (training rebuilds the frames itself via
+`Modules/kwic_frames.build_kwic`).
 
 ### STEP 4 - train
 
-Either run `Training & Inference/Model_training.ipynb` top to bottom, or
-(recommended for long runs) the script in a tmux session:
+Either run `Training & Inference/Model_training.ipynb` top to bottom, or (recommended for long runs)
+the script in a tmux session:
 
 ```bash
 tmux new -s train
@@ -123,8 +122,8 @@ RESUME = "zs3d_ckpt_75.pt"         # resume a killed/finished run
 ELBOW = True/False                 # L-curve auto-stop (progress-gated)
 ```
 
-Checkpoints every 25 steps: `zs3d_ckpt_<step>.pt` in the CWD; the final
-sweep writes `zs3d_frames.pt`.
+Checkpoints every 25 steps: `zs3d_ckpt_<step>.pt` in the CWD; the final sweep writes
+`zs3d_frames.pt`.
 
 ### STEP 5 - inference / plots
 
@@ -132,32 +131,30 @@ sweep writes `zs3d_frames.pt`.
 Results & Metrics/Plot_inference.ipynb
 ```
 
-Runs `setup_recon()`, loads a checkpoint (`zs3d_ckpt_*.pt`) or the saved
-final sweep (`zs3d_frames.pt`), does the full-k-space ADMM sweep, and
-plots ZS-SSL vs regrid mid-slices across the TI span.
+Runs `setup_recon()`, loads a checkpoint (`zs3d_ckpt_*.pt`) or the saved final sweep
+(`zs3d_frames.pt`), does the full-k-space ADMM sweep, and plots ZS-SSL vs regrid mid-slices across
+the TI span.
 
 ## Conventions & gotchas
 
-- `setup_recon(REPO_ROOT, device, ns=globals())` is the single environment
-  builder for BOTH training and inference notebooks; it also publishes the
-  variables into the `recon_ops` module namespace (the operator functions
-  read them as globals). Rebuild operator instances after re-running imports.
-- Folder names matter exactly as written (some contain spaces:
-  `Simulation & Visualization`, `Training & Inference`, `Results & Metrics`,
-  `Sequence files`, `Trained models`, `Benchmark & Reports`).
-- `train.py` / notebooks write outputs to the **CURRENT WORKING DIRECTORY**,
-  not to the folder the script lives in — launch from wherever you want the
-  checkpoints.
-- Checkpoint files are large (~415 MB each: full ADMM state + history);
-  `zs3d_frames.pt` is ~200 MB.
+- `setup_recon(REPO_ROOT, device, ns=globals())` is the single environment builder for BOTH training
+  and inference notebooks; it also publishes the variables into the `recon_ops` module namespace
+  (the operator functions read them as globals). Rebuild operator instances after re-running
+  imports.
+- Folder names matter exactly as written (some contain spaces: `Simulation & Visualization`,
+  `Training & Inference`, `Results & Metrics`, `Sequence files`, `Trained models`,
+  `Benchmark & Reports`).
+- `train.py` / notebooks write outputs to the **CURRENT WORKING DIRECTORY**, not to the folder the
+  script lives in — launch from wherever you want the checkpoints.
+- Checkpoint files are large (~415 MB each: full ADMM state + history); `zs3d_frames.pt` is ~200 MB.
 - Long runs: use tmux + `tee` for the log; `RESUME` makes runs crash-proof.
-- Jupyter text-editor autosave has truncated files on this NFS before —
-  keep the repo committed (or at least checkpointed) for anything valuable.
+- Jupyter text-editor autosave has truncated files on this NFS before — keep the repo committed (or
+  at least checkpointed) for anything valuable.
 
 ## TMUX Cheat Sheet
 
 | action | command |
-|---|---|
+| -- | -- |
 | start a new session | `tmux new -s mysession` |
 | kill a session | `tmux kill-session -t mysession` |
 | view session list | `tmux ls` |
