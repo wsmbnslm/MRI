@@ -2,8 +2,8 @@
 
 # Toeplitz normal operator for the 3D ZS-SSL DeepADMM training
 
-This note covers the speed-up that took a `train2.py` training step from **~31 min to ~0.4 min**
-(about 78×) without changing what the step computes. It has two parts:
+This note covers the speed-up that took a `train_noprior.py` training step from **~31 min to ~0.4
+min** (about 78×) without changing what the step computes. It has two parts:
 
 1. `ToeplitzNormal`, an FFT-based operator that replaces the NUFFT pair in `Q = AᴴA`
    (`Modules/recon_ops.py`).
@@ -175,9 +175,9 @@ same.
 
 ### Optional: warm start and final sweep
 
-The CG-20 warm start (~18 min) and the final full-k sweep in `train2.py` still use the NUFFT pair.
-Replacing `(A_f.H @ A_f) * inv` with `ro.ToeplitzNormal(K3(kwic_k[f]), C_op, inv)` in those two
-places speeds them up the same way.
+The CG-20 warm start (~18 min) and the final full-k sweep in `train_noprior.py` still use the NUFFT
+pair. Replacing `(A_f.H @ A_f) * inv` with `ro.ToeplitzNormal(K3(kwic_k[f]), C_op, inv)` in those
+two places speeds them up the same way.
 
 ______________________________________________________________________
 

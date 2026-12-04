@@ -24,10 +24,10 @@ KWIC/
                                          time) frame assembly + recon previews
 
 Training & Inference/
-    Model training notebook              notebook port of train.py (4 cells:
-                                         imports -> setup_recon -> train setup -> loop)
-    Python scripts to run in tmux        same training as a script (tmux-friendly);
-                                         the reference implementation
+    train_noprior.py                     reference training (zero-shot self-supervised
+                                         DeepADMM, data term only), run in tmux
+    train_hankel.py                      same pipeline plus the block-Hankel frame-axis
+                                         prior in the loss (zs3d_hankel_* outputs)
     Trained models/                      trained models here with logs
 
 Results & Metrics/
@@ -104,16 +104,17 @@ Not required for training (training rebuilds the frames itself via
 
 ### STEP 4 - train
 
-Either run `Training & Inference/Model_training.ipynb` top to bottom, or (recommended for long runs)
-the script in a tmux session:
+Run the script in a tmux session (`train_hankel.py` is the same pipeline plus the block-Hankel
+frame-axis prior in the loss; it writes distinct `zs3d_hankel_*` outputs):
 
 ```bash
 tmux new -s train
 cd <repo>/Training\ \&\ Inference
-python train.py 2>&1 | tee train2.log
+python train_noprior.py 2>&1 | tee train.log
 ```
 
-Useful knobs at the top of `train.py`:
+Useful knobs at the top of `train_noprior.py` (`train_hankel.py` has the same plus
+`USE_HANKEL, W_HANKEL`):
 
 ```python
 N_STEPS, K_PART, LR, RHO, SEED     # hyperparameters
@@ -144,7 +145,7 @@ the TI span.
 - Folder names matter exactly as written (some contain spaces: `Simulation & Visualization`,
   `Training & Inference`, `Results & Metrics`, `Sequence files`, `Trained models`,
   `Benchmark & Reports`).
-- `train.py` / notebooks write outputs to the **CURRENT WORKING DIRECTORY**, not to the folder the
+- The training scripts write outputs to the **CURRENT WORKING DIRECTORY**, not to the folder the
   script lives in — launch from wherever you want the checkpoints.
 - Checkpoint files are large (~415 MB each: full ADMM state + history); `zs3d_frames.pt` is ~200 MB.
 - Long runs: use tmux + `tee` for the log; `RESUME` makes runs crash-proof.
