@@ -2,9 +2,11 @@
 
 import math
 from typing import Optional, Tuple
+
 import torch
 from scipy.sparse.linalg import LinearOperator
 from tqdm.auto import tqdm
+
 
 def joint_soft_thresholding(
     g: torch.Tensor,
@@ -41,7 +43,6 @@ def admm(
     u = torch.zeros(G.shape[0], dtype=x.dtype)
 
     for iteration in tqdm(range(maxiter_admm)):
-
         x = conjugate_gradient(
             Q + rho * G.H @ G,
             b=b + rho * G.H @ (z - u),
@@ -69,22 +70,25 @@ def conjugate_gradient(
     disable_progressbar: bool = False,
 ) -> torch.Tensor:
 
-    g_prev = torch.ones(x.shape, dtype=x.dtype)
-    p_prev = torch.zeros(x.shape, dtype=x.dtype)
+    g = Q @ x - b  # residual, computed once
+    p = g
+    gg = g @ g
+    gg0 = float(gg.abs())  # 0 => already solved
 
     for iteration in tqdm(
         range(maxiter),
         disable=disable_progressbar,
     ):
-
-        g = Q @ x - b
-
-        conjugacy_factor = g @ g / (g_prev @ g_prev)
-        p = g + conjugacy_factor * p_prev
-        stepsize = g @ g / (p @ (Q @ p))
+        if float(gg.abs()) <= 1e-12 * gg0 or gg0 == 0.0:
+            break  # converged (or trivial): residual reuse would hit 0/0
+        Qp = Q @ p  # the only Q per iteration
+        if float((p @ Qp).abs()) == 0.0:
+            break  # p in the numerical null space: nothing left to descend
+        stepsize = gg / (p @ Qp)
         x = x - stepsize * p
-
-        g_prev = g.clone()
-        p_prev = p.clone()
+        g = g - stepsize * Qp  # update residual instead of Q @ x - b
+        gg_new = g @ g
+        p = g + (gg_new / gg) * p  # Fletcher-Reeves conjugacy
+        gg = gg_new
 
     return x
